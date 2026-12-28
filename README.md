@@ -1,4 +1,29 @@
-# Seasonal reinfection in a periodic tuberculosis model
+# Temperature, reinfection and periodic tuberculosis dynamics
+
+## Current analysis (2010–2024)
+
+Run `tb_climate` in this directory in MATLAB (tested in R2024b Update 10 with base MATLAB). Figures, 300 dpi EPS and lossless PNG copies, scalable versions and CSV tables are written to results. An optional destination may be passed as `tb_climate('other_results')`. Use Times New Roman to match the raster figure typography. No network access is used by MATLAB.
+
+### Data
+
+`climate_panel.csv` has 75 country-years, each containing a WHO annual TB incidence estimate per 100,000 and twelve mean monthly 2 m air temperatures in degrees Celsius. The order of country_id is 1 India, 2 Indonesia, 3 Philippines, 4 South Africa and 5 Brazil. The 900 monthly values are national land averages weighted by latitude. They are not population-weighted individual exposures.
+
+- WHO via World Bank [SH.TBS.INCD](https://data.worldbank.org/indicator/SH.TBS.INCD), CC BY 4.0, five-country subset. See source notes below.
+- Contains modified Copernicus Climate Change Service information (2026), with major processing by Our World in Data. [Average monthly surface temperature](https://ourworldindata.org/grapher/average-monthly-surface-temperature), from [ERA5 monthly averaged data on single levels](https://doi.org/10.24381/cds.f17050d7). The series was filtered to the five countries and reshaped by calendar year. See the linked provider for data terms. Neither the European Commission nor ECMWF is responsible for any use of these data.
+
+`python climate_extract.py` retrieves temperatures, joins them to the included five_countries.csv and creates new_panel.csv. For an archived source, use `python climate_extract.py temperature.csv new_panel.csv`. The source series can change. The original temperature download SHA-256 was 63756df52b9a61a63f92740199b42906a9d6b99a2a0fda67d65fe75f721ff8e2. The included panel SHA-256 with LF newlines is ef7a792a4182dd05ff97b57bbbe97f07f9ec8077e2f82611b73d95457d04f67d.
+
+### Calculations
+
+The historical fit uses each recorded month and a secular trend. The bifurcation calculation freezes the trend and repeats the first harmonic of the calendar-month means. The periodic basic reproduction number, the critical reinfection coefficient and the direction belong to this reference system. Extrapolating them to national dynamics is unsupported. No individual data or private manuscripts are included.
+
+- `profiles.csv` contains 450 conditional fits. The direction column uses the strict inequality q > qcrit. The chosen discrete grid and continuous parameter bounds are sensitivity assumptions. The algorithm uses multiple starts and does not guarantee global minima.
+- `country_fits.csv` and `country_series.csv` give full-period results. The restricted grid uses q = 0.007, 0.0105 or 0.015. Larger q values are stress tests. Rmid uses a fixed midpoint contact level and the seasonal climatology.
+- `sensitivity.csv` scenario 1 trains on 2010–2021, with 2022–2024 conditional predictions using observed temperatures. Scenario 2 increases the midpoint contact bound from 65 to 90 and uses all years. Group 1 is the restricted grid, 2 is restricted with zero temperature effect, 3 and 4 are the expanded forward and backward sets. In scenario 1 those directional group labels use the fixed full-period climate reference. The held-out comparison of groups 1 and 2 uses training-period centering and no held-out incidence for estimation. `heldout.csv` lists the predictions and estimates.
+- `climatology.csv` gives amplitudes, phases and periodic thresholds. `climate_fold.csv`, `climate_orbits.csv`, `climate_branch.csv` and `shift.csv` describe a separate reduced-model experiment with the Indian annual temperature harmonic. The large latent fraction in this example and omission of rapid primary progression make it unsuitable as an estimate of national TB dynamics.
+- The figures in manuscript order have stems Temp1, Temp4, Temp5, Temp6, Temp2 and Temp3. All numerical checks use floating-point arithmetic. The analytic bounds in the paper are independent of the fitted parameters.
+
+## Earlier calculation without observed temperature
 
 The MATLAB calculations examine branch direction, local coexistence and the limitations of using a single annual incidence value. No country is assigned a bifurcation regime. No patient data are included.
 
