@@ -2,6 +2,17 @@
 
 ## Current analysis (2010–2024)
 
+For the complete revised calculations run `run_revision('new_results')` with a fresh output directory. Base MATLAB R2024b was used. This runs the original analyses, additional fits, continuation and independent checks. The manuscript uses Temp1, Temp8, Temp5, Temp6, Temp2, Temp3 and Temp7 in this order. Temp8 adds the constant-contact comparison to the older Temp4. Histories of incidence and temperature are used only in the initial-value problems. The fold and direction are properties of the periodic reference equations.
+
+### Revisions and checks
+
+- `tb_bounds.m` uses 25 starting vectors per grid point. Scenarios 1 and 2 use wider bounds for T and G. Scenario 3 increases the contact bound to 90 for T. Scenario 4 uses q = 0.30, 0.50, 0.75, 1.00 with the original bounds for T. Scenarios 5 and 6 fit 2010–2019 using the original bounds for T and G. Scenarios 7 and 8 refit the full period with the original bounds. Scenario 9 changes only the contact bound to 1000 for T. All except scenario 4 use the restricted q grid. Every scenario enforces S(0) >= 1e-8. The 700 rows of bounds_profiles.csv and the 45 rows of bounds_best.csv store log errors, parameter values, integration refinement and optimisation diagnostics. Minima are the lowest found among the starts. The older sensitivity.csv retains the original three-start calculation at cap 90. Use scenario 3 in bounds_best.csv for the updated comparison.
+- `tb_width.m` produces constant_fold.csv (row 1 for set G with p = 0 and row 2 for set T with p = 0.05), constant_branch.csv, fold_widths.csv, fold_coefficients.csv and tail.csv. In fold_widths.csv, I0 is infectious prevalence at the time of peak contact, a is the amplitude from the adjoint projection, and mixed_a is an approximation to a. The mixed approximation keeps one additional term only. The local expansion need not give a useful width at finite parameter offsets.
+- `tb_rapid_folds.m` computes the set T folds for q = 0.30, p = 0.05 on 15 temperature profiles including the constant-contact baselines. The final columns of rapid_folds.csv compare the largest multiplier modulus on either side. The value of q here is an illustrative assumption.
+- `verify_revisions.m` checks the selected fits using the S,I equations, integrated infectious prevalence and ode45. It also checks the constant-contact equilibrium equations and Jacobian independently.
+- `verify_vintage.py` is a separate optional check against [WHO's archived 2025 report](https://github.com/GTB-TME/gtbreport2025/tree/666088cac1e20dd1e9e52016ea857a9c48e0ba8d). The annual estimates in the World Bank snapshot dated 16 December 2026 agree at the reporting precision for all 75 observations. The [2026 edition](https://www.who.int/publications/i/item/9789240126480) describes updated methods and notes that India's estimates are under review. No later edition is spliced into this extract.
+
+
 Run `tb_climate` in this directory in MATLAB (tested in R2024b Update 10 with base MATLAB). Figures, 300 dpi EPS and lossless PNG copies, scalable versions and CSV tables are written to results. An optional destination may be passed as `tb_climate('other_results')`. Use Times New Roman to match the raster figure typography. No network access is used by MATLAB.
 
 ### Data
